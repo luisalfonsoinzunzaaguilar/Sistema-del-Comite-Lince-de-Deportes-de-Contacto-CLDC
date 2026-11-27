@@ -1,9 +1,15 @@
-node_modules/
 dist/
 *.log
+
+# .NET
 bin/
 obj/
 .vs/
 *.user
+*.suo
 appsettings.Development.json
+
+# Node / Expo (por si acaso)
+node_modules/
+.expo/
 .env
