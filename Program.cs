@@ -44,10 +44,16 @@ builder.Services.AddScoped<ITallerPeriodoService, TallerPeriodoService>();
 builder.Services.AddScoped<IAsistenciaRepository, AsistenciaRepository>();
 builder.Services.AddScoped<IAsistenciaService, AsistenciaService>();
 
+// Autenticación JWT (repositorio, servicios, validación del token y botón Authorize de Swagger)
+builder.Services.AddJwtAuth(builder.Configuration);
+builder.Services.AddSwaggerJwt();
+
 var app = builder.Build();
 
 app.UseExceptionHandler();
 app.UseCors();
+app.UseAuthentication();
+app.UseAuthorization();
 app.UseSwagger();
 app.UseSwaggerUI();
 

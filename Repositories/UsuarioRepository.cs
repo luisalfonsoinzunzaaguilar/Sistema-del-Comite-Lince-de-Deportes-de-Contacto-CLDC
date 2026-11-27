@@ -1,5 +1,5 @@
+using ComiteLince.Api.Data;
 using Dapper;
-using Npgsql;
 
 public interface IUsuarioRepository
 {
@@ -8,18 +8,9 @@ public interface IUsuarioRepository
 
 public class UsuarioRepository : IUsuarioRepository
 {
-    // IMPORTANTE: debe ser el mismo nombre de cadena de conexión que usan
-    // tus otros repositorios. Cámbialo aquí si el tuyo se llama distinto.
-    private const string ConnectionName = "DefaultConnection";
+    private readonly IDbConnectionFactory _db;
 
-    private readonly string _connectionString;
-
-    public UsuarioRepository(IConfiguration config)
-    {
-        _connectionString = config.GetConnectionString(ConnectionName)
-            ?? throw new InvalidOperationException(
-                $"No se encontró la cadena de conexión '{ConnectionName}'.");
-    }
+    public UsuarioRepository(IDbConnectionFactory db) => _db = db;
 
     public async Task<Usuario?> GetByLoginAsync(string login)
     {
@@ -34,7 +25,7 @@ public class UsuarioRepository : IUsuarioRepository
             FROM usuario
             WHERE login = @login";
 
-        await using var conn = new NpgsqlConnection(_connectionString);
+        await using var conn = _db.CreateConnection();
         return await conn.QuerySingleOrDefaultAsync<Usuario>(sql, new { login });
     }
 }
