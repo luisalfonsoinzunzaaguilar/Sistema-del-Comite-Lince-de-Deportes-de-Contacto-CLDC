@@ -1,0 +1,57 @@
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { getMiResumen } from '@/features/talleres/api/talleresApi';
+import { Card } from '@/shared/components/Card';
+import { HeaderBar } from '@/shared/components/HeaderBar';
+import { Screen } from '@/shared/components/Screen';
+import { colors, radius } from '@/shared/constants/theme';
+import { useAsync } from '@/shared/hooks/useAsync';
+import { useAuth } from '@/shared/hooks/useAuth';
+
+const ROL: Record<string, string> = { estudiante: 'Estudiante', instructor: 'Instructor', comite: 'Comité' };
+
+export default function Perfil() {
+  const { session, signOut } = useAuth();
+  const esEstudiante = session?.rol === 'estudiante';
+
+  return (
+    <Screen header={<HeaderBar onMenu={() => {}} />}>
+      <Card style={{ gap: 10 }}>
+        {esEstudiante ? <DatosEstudiante /> : <Text style={s.name}>{session?.login}</Text>}
+        <Row k="Usuario" v={session?.login ?? '-'} />
+        <Row k="Rol" v={ROL[session?.rol ?? ''] ?? session?.rol ?? '-'} />
+      </Card>
+      <Pressable onPress={() => void signOut()} style={s.btn}>
+        <Text style={s.btnText}>Cerrar sesión</Text>
+      </Pressable>
+    </Screen>
+  );
+}
+
+/** Nombre, matrícula y semestre vienen de GET /api/mi/resumen (el JWT no trae el nombre). */
+function DatosEstudiante() {
+  const { data } = useAsync(getMiResumen);
+  if (!data) return null;
+  return (
+    <>
+      <Text style={s.name}>{data.estudiante.nombre}</Text>
+      <Row k="Matrícula" v={data.estudiante.matricula} />
+      <Row k="Semestre" v={data.estudiante.semestre} />
+    </>
+  );
+}
+
+const Row = ({ k, v }: { k: string; v: string }) => (
+  <View style={s.row}>
+    <Text style={s.k}>{k}</Text>
+    <Text style={s.v}>{v}</Text>
+  </View>
+);
+
+const s = StyleSheet.create({
+  name: { fontSize: 22, fontWeight: '900', color: colors.primary },
+  row: { flexDirection: 'row', justifyContent: 'space-between' },
+  k: { color: colors.textMuted },
+  v: { color: colors.text, fontWeight: '700' },
+  btn: { backgroundColor: colors.primary, borderRadius: radius.pill, padding: 14, alignItems: 'center' },
+  btnText: { color: '#fff', fontWeight: '800' },
+});

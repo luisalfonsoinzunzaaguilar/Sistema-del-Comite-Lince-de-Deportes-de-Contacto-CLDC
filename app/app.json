@@ -1,0 +1,15 @@
+{
+  "expo": {
+    "name": "CLDC",
+    "slug": "cldc-app",
+    "scheme": "cldc",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "plugins": ["expo-router", "expo-secure-store"],
+    "experiments": { "typedRoutes": true },
+    "android": { "package": "mx.uadeo.cldc" },
+    "ios": { "bundleIdentifier": "mx.uadeo.cldc" },
+    "web": { "output": "static" }
+  }
+}
