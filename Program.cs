@@ -43,6 +43,8 @@ builder.Services.AddScoped<ITallerPeriodoRepository, TallerPeriodoRepository>();
 builder.Services.AddScoped<ITallerPeriodoService, TallerPeriodoService>();
 builder.Services.AddScoped<IAsistenciaRepository, AsistenciaRepository>();
 builder.Services.AddScoped<IAsistenciaService, AsistenciaService>();
+builder.Services.AddScoped<IMiRepository, MiRepository>();
+builder.Services.AddScoped<IMiService, MiService>();
 
 // Autenticación JWT (repositorio, servicios, validación del token y botón Authorize de Swagger)
 builder.Services.AddJwtAuth(builder.Configuration);
