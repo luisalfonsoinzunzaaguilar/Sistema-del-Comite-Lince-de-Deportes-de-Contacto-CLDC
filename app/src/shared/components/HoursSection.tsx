@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+
 import { colors, radius } from '@/shared/constants/theme';
 import type { Horas } from '@/features/talleres/types';
 import { Card } from './Card';
@@ -12,23 +13,37 @@ interface Props {
   detailLabel?: string;
 }
 
-export function HoursSection({ title, icon, horas, onDetail, detailLabel = 'Ver detalle' }: Props) {
+export function HoursSection({
+  title,
+  icon,
+  horas,
+  onDetail,
+  detailLabel = 'Ver detalle',
+}: Props) {
   return (
-    <Card style={{ gap: 12 }}>
+    <Card style={s.container}>
       <View style={s.header}>
         <View style={s.titleRow}>
-          <Ionicons name={icon} size={24} color={colors.primary} />
+          <Ionicons name={icon} size={27} color="#FFFFFF" />
           <Text style={s.title}>{title}</Text>
         </View>
-        <Pressable onPress={onDetail}>
-          <Text style={s.link}>{detailLabel} ›</Text>
-        </Pressable>
+
+        {onDetail && (
+          <Pressable onPress={onDetail}>
+            <Text style={s.link}>{detailLabel} ›</Text>
+          </Pressable>
+        )}
       </View>
 
       <View style={s.body}>
         <View style={[s.box, s.big]}>
-          <Ionicons name="time-outline" size={44} color={colors.primary} />
-          <View>
+          <Ionicons
+            name="time-outline"
+            size={42}
+            color={colors.primary}
+          />
+
+          <View style={s.bigText}>
             <Text style={s.label}>Emitidas</Text>
             <Text style={s.value}>{horas.emitidas} h</Text>
           </View>
@@ -36,15 +51,26 @@ export function HoursSection({ title, icon, horas, onDetail, detailLabel = 'Ver 
 
         <View style={s.col}>
           <View style={s.box}>
-            <Ionicons name="hourglass-outline" size={30} color={colors.primary} />
-            <View>
+            <Ionicons
+              name="hourglass-outline"
+              size={32}
+              color={colors.primary}
+            />
+
+            <View style={s.info}>
               <Text style={s.labelSm}>Pendientes</Text>
               <Text style={s.valueSm}>{horas.pendientes} h</Text>
             </View>
           </View>
+
           <View style={s.box}>
-            <Ionicons name="checkbox-outline" size={30} color={colors.primary} />
-            <View>
+            <Ionicons
+              name="clipboard-outline"
+              size={32}
+              color={colors.primary}
+            />
+
+            <View style={s.info}>
               <Text style={s.labelSm}>Registradas</Text>
               <Text style={s.valueSm}>{horas.registradas} h</Text>
             </View>
@@ -56,19 +82,89 @@ export function HoursSection({ title, icon, horas, onDetail, detailLabel = 'Ver 
 }
 
 const s = StyleSheet.create({
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  titleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  title: { fontSize: 18, fontWeight: '800', color: colors.primary },
-  link: { color: colors.primary, fontWeight: '600', fontSize: 13 },
-  body: { flexDirection: 'row', gap: 10 },
-  col: { flex: 1, gap: 10 },
-  box: {
-    flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10,
-    borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: '#FFFBFD',
+  container: {
+    padding: 0,
+    overflow: 'hidden',
+    borderRadius: radius.lg,
+    gap: 0,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#E9DDE3',
   },
-  big: { flex: 1.1, flexDirection: 'column', justifyContent: 'center', paddingVertical: 20 },
-  label: { color: colors.primary, fontWeight: '700', fontSize: 15, textAlign: 'center' },
-  value: { color: colors.primary, fontWeight: '900', fontSize: 34, textAlign: 'center' },
-  labelSm: { color: colors.primary, fontWeight: '700', fontSize: 12 },
-  valueSm: { color: colors.primary, fontWeight: '900', fontSize: 20 },
+  header: {
+    minHeight: 48,
+    paddingHorizontal: 14,
+    backgroundColor: colors.primary,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  title: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: '800',
+  },
+  link: {
+    color: '#FFFFFF',
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  body: {
+    padding: 12,
+    flexDirection: 'row',
+    gap: 10,
+    backgroundColor: '#FFFFFF',
+  },
+  col: {
+    flex: 1,
+    gap: 8,
+  },
+  box: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 9,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: '#FFFCFD',
+  },
+  big: {
+    flex: 1,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    minHeight: 138,
+  },
+  bigText: {
+    alignItems: 'flex-start',
+  },
+  info: {
+    flex: 1,
+  },
+  label: {
+    color: '#858087',
+    fontWeight: '700',
+    fontSize: 14,
+  },
+  value: {
+    color: '#32172B',
+    fontWeight: '900',
+    fontSize: 30,
+  },
+  labelSm: {
+    color: '#858087',
+    fontWeight: '700',
+    fontSize: 12,
+  },
+  valueSm: {
+    color: '#32172B',
+    fontWeight: '900',
+    fontSize: 23,
+  },
 });

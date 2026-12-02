@@ -25,5 +25,5 @@ export function Screen({ children, header, onRefresh, refreshing = false }: Prop
 
 const s = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
-  content: { paddingHorizontal: 16, paddingBottom: 24 },
+  content: { paddingHorizontal: 16, paddingBottom: 100 },
 });
