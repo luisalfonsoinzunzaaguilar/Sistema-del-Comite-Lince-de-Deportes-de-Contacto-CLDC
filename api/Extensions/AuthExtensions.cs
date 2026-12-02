@@ -6,7 +6,7 @@ using Microsoft.OpenApi;
 
 public static class AuthExtensions
 {
-    // Registra repositorio, servicios, JWT Bearer y autorización
+    // Registra repositorio, servicios, JWT Bearer y autorización. CONFIG DEL JWT
     public static IServiceCollection AddJwtAuth(
         this IServiceCollection services, IConfiguration config)
     {

@@ -30,7 +30,7 @@ public class AuthService : IAuthService
         if (usuario is null || !passwordOk || !usuario.Activo)
             return null;
 
-        var (token, expira) = _jwt.Generar(usuario);
+        var (token, expira) = _jwt.Generar(usuario); //JWT Check
 
         return new LoginResponse(
             token, expira, usuario.IdUsuario, usuario.Rol,

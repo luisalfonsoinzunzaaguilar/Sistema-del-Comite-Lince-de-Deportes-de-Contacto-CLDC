@@ -1,3 +1,4 @@
+//Guarda los datos del JWT
 public class JwtSettings
 {
     public string Key { get; set; } = "";        // viene de user-secrets (Jwt:Key)

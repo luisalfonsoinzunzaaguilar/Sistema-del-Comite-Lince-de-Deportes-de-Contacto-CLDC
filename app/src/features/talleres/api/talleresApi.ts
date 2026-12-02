@@ -6,7 +6,7 @@ import { mockCalendario, mockResumen } from './mock';
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-/** La API guarda horas emitidas y registradas; "pendientes" = registradas que aún no se emiten. */
+/** La API guarda horas emitidas y registradas; "pendientes" = acumuladas que aún no se emiten. */
 const toHoras = (h: HorasApi): Horas => ({
   emitidas: h.emitidas,
   registradas: h.registradas,

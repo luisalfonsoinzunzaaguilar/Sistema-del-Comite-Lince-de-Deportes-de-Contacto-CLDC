@@ -10,13 +10,21 @@ namespace ComiteLince.Api.Controllers;
 public class HorariosTallerController(IHorarioTallerService service) : ControllerBase
 {
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<HorarioTaller>>> GetAll() => Ok(await service.GetAllAsync());
+    public async Task<ActionResult<IEnumerable<HorarioTaller>>> GetAll()
+        => Ok(await service.GetAllAsync());
 
     [HttpGet("{idHorarioTaller:long}")]
     public async Task<ActionResult<HorarioTaller>> GetById(long idHorarioTaller)
     {
         var item = await service.GetByIdAsync(idHorarioTaller);
         return item is null ? NotFound() : Ok(item);
+    }
+
+    [HttpGet("taller/{idTaller:long}")]
+    public async Task<ActionResult<IEnumerable<HorarioTaller>>> GetByTaller(long idTaller)
+    {
+        var items = await service.GetByTallerAsync(idTaller);
+        return Ok(items);
     }
 
     [HttpPost]
