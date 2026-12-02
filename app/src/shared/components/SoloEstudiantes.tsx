@@ -4,14 +4,14 @@ import { useAuth } from '@/shared/hooks/useAuth';
 
 const ROL: Record<string, string> = { estudiante: 'Estudiante', instructor: 'Instructor', comite: 'Comité' };
 
-/** Las pantallas de Talleres y Calendario son la vista del estudiante; instructor y comité aún no tienen vista en la app. */
+/** Las pantallas de Talleres y Calendario son la vista del estudiante; el instructor tiene la suya; el comité aún no tiene vista en la app. */
 export function SoloEstudiantes() {
   const { session, signOut } = useAuth();
   return (
     <View style={s.center}>
       <Text style={s.title}>Vista no disponible</Text>
       <Text style={s.msg}>
-        Esta versión de la app solo incluye la vista de estudiante. Entraste como{' '}
+        Esta versión de la app solo incluye las vistas de estudiante e instructor. Entraste como{' '}
         {ROL[session?.rol ?? ''] ?? session?.rol}.
       </Text>
       <Pressable onPress={() => void signOut()} style={s.btn}>

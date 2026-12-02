@@ -18,6 +18,7 @@ public class DatabaseExceptionHandler(ILogger<DatabaseExceptionHandler> logger) 
             PostgresErrorCodes.ForeignKeyViolation => (StatusCodes.Status409Conflict, "Referencia inválida o el registro está siendo usado por otro."),
             PostgresErrorCodes.CheckViolation => (StatusCodes.Status400BadRequest, "Un valor no cumple una restricción de la base de datos."),
             PostgresErrorCodes.NotNullViolation => (StatusCodes.Status400BadRequest, "Falta un campo obligatorio."),
+            PostgresErrorCodes.RaiseException => (StatusCodes.Status400BadRequest, "No se cumple una regla del sistema."),
             PostgresErrorCodes.InvalidTextRepresentation => (StatusCodes.Status400BadRequest, "Valor con formato inválido."),
             _ => (0, string.Empty)
         };

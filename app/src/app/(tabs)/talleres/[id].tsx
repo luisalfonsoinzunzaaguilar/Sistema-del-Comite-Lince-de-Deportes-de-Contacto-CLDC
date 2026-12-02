@@ -19,9 +19,14 @@ import { SoloEstudiantes } from '@/shared/components/SoloEstudiantes';
 import { colors, radius } from '@/shared/constants/theme';
 import { useAsync } from '@/shared/hooks/useAsync';
 import { useAuth } from '@/shared/hooks/useAuth';
+import { TallerInstructorDetalle } from '@/features/instructor/screens/TallerInstructorDetalle';
 
 export default function TallerDetalle() {
   const { session } = useAuth();
+
+  if (session?.rol === 'instructor') {
+    return <TallerInstructorDetalle />;
+  }
 
   if (session?.rol !== 'estudiante') {
     return <SoloEstudiantes />;

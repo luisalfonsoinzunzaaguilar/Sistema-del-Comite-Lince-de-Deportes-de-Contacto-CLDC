@@ -6,17 +6,25 @@ import { Screen } from '@/shared/components/Screen';
 import { colors, radius } from '@/shared/constants/theme';
 import { useAsync } from '@/shared/hooks/useAsync';
 import { useAuth } from '@/shared/hooks/useAuth';
+import { getInstructorResumen } from '@/features/instructor/api/instructorApi';
 
 const ROL: Record<string, string> = { estudiante: 'Estudiante', instructor: 'Instructor', comite: 'Comité' };
 
 export default function Perfil() {
   const { session, signOut } = useAuth();
   const esEstudiante = session?.rol === 'estudiante';
+  const esInstructor = session?.rol === 'instructor';
 
   return (
     <Screen header={<HeaderBar onMenu={() => {}} />}>
       <Card style={{ gap: 10 }}>
-        {esEstudiante ? <DatosEstudiante /> : <Text style={s.name}>{session?.login}</Text>}
+        {esEstudiante ? (
+          <DatosEstudiante />
+        ) : esInstructor ? (
+          <DatosInstructor />
+        ) : (
+          <Text style={s.name}>{session?.login}</Text>
+        )}
         <Row k="Usuario" v={session?.login ?? '-'} />
         <Row k="Rol" v={ROL[session?.rol ?? ''] ?? session?.rol ?? '-'} />
       </Card>
@@ -36,6 +44,18 @@ function DatosEstudiante() {
       <Text style={s.name}>{data.estudiante.nombre}</Text>
       <Row k="Matrícula" v={data.estudiante.matricula} />
       <Row k="Semestre" v={data.estudiante.semestre} />
+    </>
+  );
+}
+
+/** Nombre y teléfono vienen de GET /api/instructor/resumen. */
+function DatosInstructor() {
+  const { data } = useAsync(getInstructorResumen);
+  if (!data) return null;
+  return (
+    <>
+      <Text style={s.name}>{data.instructor.nombre}</Text>
+      {data.instructor.numero && <Row k="Teléfono" v={data.instructor.numero} />}
     </>
   );
 }

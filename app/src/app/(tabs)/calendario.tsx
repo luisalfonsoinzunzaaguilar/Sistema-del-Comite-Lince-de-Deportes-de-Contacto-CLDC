@@ -9,12 +9,14 @@ import { SoloEstudiantes } from '@/shared/components/SoloEstudiantes';
 import { colors } from '@/shared/constants/theme';
 import { useAsync } from '@/shared/hooks/useAsync';
 import { useAuth } from '@/shared/hooks/useAuth';
+import { CalendarioInstructor } from '@/features/instructor/screens/CalendarioInstructor';
 
 const fmt = (iso: string) =>
   new Date(iso + 'T12:00:00').toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' });
 
 export default function Calendario() {
   const { session } = useAuth();
+  if (session?.rol === 'instructor') return <CalendarioInstructor />;
   if (session?.rol !== 'estudiante') return <SoloEstudiantes />;
   return <CalendarioEstudiante />;
 }

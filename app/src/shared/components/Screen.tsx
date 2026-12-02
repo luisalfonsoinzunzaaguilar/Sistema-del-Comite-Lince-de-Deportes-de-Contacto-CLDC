@@ -13,6 +13,7 @@ export function Screen({ children, header, onRefresh, refreshing = false }: Prop
   return (
     <SafeAreaView style={s.safe} edges={['top']}>
       <ScrollView
+        keyboardShouldPersistTaps="handled"
         contentContainerStyle={s.content}
         refreshControl={onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} /> : undefined}
       >

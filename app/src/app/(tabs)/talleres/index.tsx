@@ -18,9 +18,14 @@ import { TallerCard } from '@/shared/components/TallerCard';
 import { colors } from '@/shared/constants/theme';
 import { useAsync } from '@/shared/hooks/useAsync';
 import { useAuth } from '@/shared/hooks/useAuth';
+import { TalleresInstructor } from '@/features/instructor/screens/TalleresInstructor';
 
 export default function Talleres() {
   const { session } = useAuth();
+
+  if (session?.rol === 'instructor') {
+    return <TalleresInstructor />;
+  }
 
   if (session?.rol !== 'estudiante') {
     return <SoloEstudiantes />;
