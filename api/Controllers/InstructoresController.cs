@@ -10,7 +10,8 @@ namespace ComiteLince.Api.Controllers;
 public class InstructoresController(IInstructorService service) : ControllerBase
 {
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<Instructor>>> GetAll() => Ok(await service.GetAllAsync());
+    public async Task<ActionResult<IEnumerable<Instructor>>> GetAll()
+        => Ok(await service.GetAllAsync());
 
     [HttpGet("{idInstructor:long}")]
     public async Task<ActionResult<Instructor>> GetById(long idInstructor)
@@ -19,11 +20,22 @@ public class InstructoresController(IInstructorService service) : ControllerBase
         return item is null ? NotFound() : Ok(item);
     }
 
+    [HttpGet("taller/{idTaller:long}")]
+    public async Task<ActionResult<IEnumerable<Instructor>>> GetByTaller(long idTaller)
+    {
+        var items = await service.GetByTallerAsync(idTaller);
+        return Ok(items);
+    }
+
     [HttpPost]
     public async Task<ActionResult<Instructor>> Create(InstructorRequest request)
     {
         var created = await service.CreateAsync(request);
-        return CreatedAtAction(nameof(GetById), new { idInstructor = created.IdInstructor }, created);
+
+        return CreatedAtAction(
+            nameof(GetById),
+            new { idInstructor = created.IdInstructor },
+            created);
     }
 
     [HttpPut("{idInstructor:long}")]
