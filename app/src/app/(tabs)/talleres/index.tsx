@@ -19,12 +19,17 @@ import { colors } from '@/shared/constants/theme';
 import { useAsync } from '@/shared/hooks/useAsync';
 import { useAuth } from '@/shared/hooks/useAuth';
 import { TalleresInstructor } from '@/features/instructor/screens/TalleresInstructor';
+import { PanelComite } from '@/features/comite/screens/PanelComite';
 
 export default function Talleres() {
   const { session } = useAuth();
 
   if (session?.rol === 'instructor') {
     return <TalleresInstructor />;
+  }
+
+  if (session?.rol === 'comite') {
+    return <PanelComite />;
   }
 
   if (session?.rol !== 'estudiante') {

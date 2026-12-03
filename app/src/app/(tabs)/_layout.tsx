@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
 import type { ColorValue } from 'react-native';
 import { colors } from '@/shared/constants/theme';
+import { useAuth } from '@/shared/hooks/useAuth';
 
 const icon = (name: keyof typeof Ionicons.glyphMap) =>
   ({ color, size }: { color: ColorValue; size: number }) => (
@@ -9,6 +10,9 @@ const icon = (name: keyof typeof Ionicons.glyphMap) =>
   );
 
 export default function TabsLayout() {
+  // Para el comité, la primera pestaña (ruta "talleres") es el Panel.
+  const esComite = useAuth().session?.rol === 'comite';
+
   return (
     <Tabs
       screenOptions={{
@@ -41,8 +45,8 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="talleres"
         options={{
-          title: 'Talleres',
-          tabBarIcon: icon('home'),
+          title: esComite ? 'Panel' : 'Talleres',
+          tabBarIcon: icon(esComite ? 'stats-chart-outline' : 'home'),
         }}
       />
 

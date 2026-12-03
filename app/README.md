@@ -1,7 +1,7 @@
 # CLDC App (Expo + React Native + TypeScript)
 
 App móvil del Comité Lince de Deportes de Contacto, conectada a `ComiteLince.Api` (ASP.NET + Supabase).
-Por ahora incluye la **vista de estudiante**; instructor y comité entran, pero ven un aviso en Talleres/Calendario.
+Incluye las vistas de **estudiante**, **instructor** y **comité** (Panel, Calendario y Perfil; el comité es de solo lectura).
 
 ## Arquitectura
 - `src/app` rutas de Expo Router (`login`, `(tabs)/talleres|calendario|perfil`)
@@ -35,6 +35,10 @@ Banderas en `.env`: `EXPO_PUBLIC_USE_MOCK_AUTH` (login simulado) y `EXPO_PUBLIC_
 | Login | `POST /api/auth/login` `{ login, password }` | público | `{ token, expira, idUsuario, rol, idEstudiante, idInstructor }` |
 | Talleres / Perfil | `GET /api/mi/resumen` | estudiante | `{ estudiante, talleres[], horasSemestre, horasHistorico }` |
 | Calendario | `GET /api/mi/calendario` | estudiante | `[{ idSesion, idTaller, taller, fecha, horaInicio, horaFin, asistio }]` |
+| Panel (filtros) | `GET /api/comite/filtros` | comité | `{ talleres[], periodos[], idPeriodoActual }` |
+| Panel | `GET /api/comite/panel?idTaller=&idPeriodo=` | comité | `{ taller, periodo, instructor, horasAcumuladas, horasEmitidas, totalMiembros, miembrosGanados, miembrosPerdidos, porCarrera[], porSemestre[] }` |
+| Calendario | `GET /api/comite/sesiones?anio=&mes=` | comité | `[{ idSesion, idTaller, taller, fecha, horaInicio, horaFin, instructor, asistentes }]` (solo sesiones ya realizadas) |
+| Detalle de sesión | `GET /api/comite/sesiones/{id}` | comité | sesión + `instructorNumero`, `duracionHoras`, `alumnos[]` que asistieron |
 
 `/api/mi/*` son endpoints nuevos (ver `api-endpoints-mi`). Los tipos están en `features/auth/types.ts` y `features/talleres/types.ts`.
 

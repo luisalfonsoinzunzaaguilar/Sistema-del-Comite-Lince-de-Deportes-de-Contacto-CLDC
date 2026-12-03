@@ -10,6 +10,7 @@ import { colors } from '@/shared/constants/theme';
 import { useAsync } from '@/shared/hooks/useAsync';
 import { useAuth } from '@/shared/hooks/useAuth';
 import { CalendarioInstructor } from '@/features/instructor/screens/CalendarioInstructor';
+import { CalendarioComite } from '@/features/comite/screens/CalendarioComite';
 
 const fmt = (iso: string) =>
   new Date(iso + 'T12:00:00').toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' });
@@ -17,6 +18,7 @@ const fmt = (iso: string) =>
 export default function Calendario() {
   const { session } = useAuth();
   if (session?.rol === 'instructor') return <CalendarioInstructor />;
+  if (session?.rol === 'comite') return <CalendarioComite />;
   if (session?.rol !== 'estudiante') return <SoloEstudiantes />;
   return <CalendarioEstudiante />;
 }
