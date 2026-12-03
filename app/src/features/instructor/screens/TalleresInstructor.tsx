@@ -12,12 +12,14 @@ import { UserMenu } from '@/shared/components/UserMenu';
 import { colors, radius } from '@/shared/constants/theme';
 import { useAsync } from '@/shared/hooks/useAsync';
 import { useFocusReload } from '@/shared/hooks/useFocusReload';
+import { useOcultarBarra } from '@/shared/hooks/useOcultarBarra';
 import { getInstructorResumen } from '../api/instructorApi';
 
 export function TalleresInstructor() {
   const { data, error, loading, reload } = useAsync(getInstructorResumen);
   const [menu, setMenu] = useState(false);
   useFocusReload(reload);
+  useOcultarBarra(); // esta pantalla no lleva barra inferior: el Perfil está en el menú lateral
 
   if (loading && !data) return <Loading />;
   if (error && !data) return <ErrorState message={error} onRetry={reload} />;
