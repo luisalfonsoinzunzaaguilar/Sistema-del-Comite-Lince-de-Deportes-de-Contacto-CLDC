@@ -3,6 +3,7 @@ import { router, type Href } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { CalendarioMes } from '@/shared/components/CalendarioMes';
 import { Card } from '@/shared/components/Card';
 import { HeaderBar } from '@/shared/components/HeaderBar';
 import { Screen } from '@/shared/components/Screen';
@@ -13,7 +14,6 @@ import { useAsync } from '@/shared/hooks/useAsync';
 import { useFocusReload } from '@/shared/hooks/useFocusReload';
 import { fmtFecha, hoyISO, rango } from '@/features/instructor/format';
 import { getSesionesMes } from '../api/comiteApi';
-import { CalendarioMes } from '../components/CalendarioMes';
 
 export function CalendarioComite() {
   const hoy = hoyISO();
