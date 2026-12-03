@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Tabs } from 'expo-router';
+import { Tabs, useSegments } from 'expo-router';
 import type { ColorValue } from 'react-native';
 import { colors } from '@/shared/constants/theme';
 import { useAuth } from '@/shared/hooks/useAuth';
@@ -10,8 +10,13 @@ const icon = (name: keyof typeof Ionicons.glyphMap) =>
   );
 
 export default function TabsLayout() {
+  const rol = useAuth().session?.rol;
   // Para el comité, la primera pestaña (ruta "talleres") es el Panel.
-  const esComite = useAuth().session?.rol === 'comite';
+  const esComite = rol === 'comite';
+  // La lista de talleres del instructor (/talleres, sin detalle) no lleva barra inferior:
+  // desde ahí el Perfil se abre con el menú lateral.
+  const segments = useSegments() as string[];
+  const ocultarBarra = rol === 'instructor' && segments[1] === 'talleres' && segments.length === 2;
 
   return (
     <Tabs
@@ -23,7 +28,7 @@ export default function TabsLayout() {
           fontWeight: '700',
           fontSize: 12,
         },
-        tabBarStyle: {
+        tabBarStyle: ocultarBarra ? { display: 'none' } : {
           position: 'absolute',
           bottom: 12,
           left: 15,

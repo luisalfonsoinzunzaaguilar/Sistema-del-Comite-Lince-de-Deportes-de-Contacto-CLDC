@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import {
-  Modal,
   Pressable,
   StyleSheet,
   Text,
@@ -12,6 +11,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { getMiResumen } from '@/features/talleres/api/talleresApi';
 import { FlowerDivider } from '@/shared/components/FlowerDivider';
 import { HeaderBar } from '@/shared/components/HeaderBar';
+import { UserMenu } from '@/shared/components/UserMenu';
 import { HoursSection } from '@/shared/components/HoursSection';
 import { Screen } from '@/shared/components/Screen';
 import { ErrorState, Loading } from '@/shared/components/ScreenState';
@@ -37,7 +37,6 @@ export default function TallerDetalle() {
 
 function TallerDetalleEstudiante() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { signOut } = useAuth();
   const { data, error, loading, reload } = useAsync(getMiResumen);
   const [menu, setMenu] = useState(false);
 
@@ -131,28 +130,7 @@ function TallerDetalleEstudiante() {
         <FlowerDivider />
       </Screen>
 
-      <Modal
-        transparent
-        visible={menu}
-        animationType="fade"
-        onRequestClose={() => setMenu(false)}
-      >
-        <Pressable
-          style={s.backdrop}
-          onPress={() => setMenu(false)}
-        >
-          <View style={s.sheet}>
-            <Pressable
-              onPress={() => {
-                setMenu(false);
-                void signOut();
-              }}
-            >
-              <Text style={s.menuItem}>Cerrar sesión</Text>
-            </Pressable>
-          </View>
-        </Pressable>
-      </Modal>
+      <UserMenu visible={menu} onClose={() => setMenu(false)} />
     </>
   );
 }
@@ -232,24 +210,5 @@ const s = StyleSheet.create({
     color: colors.primary,
     fontWeight: '700',
     marginTop: 12,
-  },
-  backdrop: {
-    flex: 1,
-    backgroundColor: 'rgba(59,18,38,0.35)',
-    justifyContent: 'flex-start',
-  },
-  sheet: {
-    marginTop: 90,
-    marginHorizontal: 16,
-    alignSelf: 'flex-start',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    padding: 18,
-    minWidth: 200,
-  },
-  menuItem: {
-    color: colors.primary,
-    fontWeight: '700',
-    fontSize: 16,
   },
 });

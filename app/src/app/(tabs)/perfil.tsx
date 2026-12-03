@@ -1,8 +1,10 @@
+import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { getMiResumen } from '@/features/talleres/api/talleresApi';
 import { Card } from '@/shared/components/Card';
 import { HeaderBar } from '@/shared/components/HeaderBar';
 import { Screen } from '@/shared/components/Screen';
+import { UserMenu } from '@/shared/components/UserMenu';
 import { colors, radius } from '@/shared/constants/theme';
 import { useAsync } from '@/shared/hooks/useAsync';
 import { useAuth } from '@/shared/hooks/useAuth';
@@ -14,24 +16,28 @@ export default function Perfil() {
   const { session, signOut } = useAuth();
   const esEstudiante = session?.rol === 'estudiante';
   const esInstructor = session?.rol === 'instructor';
+  const [menu, setMenu] = useState(false);
 
   return (
-    <Screen header={<HeaderBar onMenu={() => {}} />}>
-      <Card style={{ gap: 10 }}>
-        {esEstudiante ? (
-          <DatosEstudiante />
-        ) : esInstructor ? (
-          <DatosInstructor />
-        ) : (
-          <Text style={s.name}>{session?.login}</Text>
-        )}
-        <Row k="Usuario" v={session?.login ?? '-'} />
-        <Row k="Rol" v={ROL[session?.rol ?? ''] ?? session?.rol ?? '-'} />
-      </Card>
-      <Pressable onPress={() => void signOut()} style={s.btn}>
-        <Text style={s.btnText}>Cerrar sesión</Text>
-      </Pressable>
-    </Screen>
+    <>
+      <Screen header={<HeaderBar onMenu={() => setMenu(true)} />}>
+        <Card style={{ gap: 10 }}>
+          {esEstudiante ? (
+            <DatosEstudiante />
+          ) : esInstructor ? (
+            <DatosInstructor />
+          ) : (
+            <Text style={s.name}>{session?.login}</Text>
+          )}
+          <Row k="Usuario" v={session?.login ?? '-'} />
+          <Row k="Rol" v={ROL[session?.rol ?? ''] ?? session?.rol ?? '-'} />
+        </Card>
+        <Pressable onPress={() => void signOut()} style={s.btn}>
+          <Text style={s.btnText}>Cerrar sesión</Text>
+        </Pressable>
+      </Screen>
+      <UserMenu visible={menu} onClose={() => setMenu(false)} />
+    </>
   );
 }
 
