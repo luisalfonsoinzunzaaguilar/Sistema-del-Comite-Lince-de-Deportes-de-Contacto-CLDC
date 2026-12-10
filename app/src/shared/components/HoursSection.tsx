@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colors, radius } from '@/shared/constants/theme';
 import type { Horas } from '@/features/talleres/types';
+import { fmtHoras } from '@/features/instructor/format';
 import { Card } from './Card';
 
 interface Props {
@@ -44,8 +45,8 @@ export function HoursSection({
           />
 
           <View style={s.bigText}>
-            <Text style={s.label}>Emitidas</Text>
-            <Text style={s.value}>{horas.emitidas} h</Text>
+            <Text style={s.label}>Pendientes de registrar</Text>
+            <Text style={s.value}>{fmtHoras(horas.pendientesRegistrar)}</Text>
           </View>
         </View>
 
@@ -58,8 +59,8 @@ export function HoursSection({
             />
 
             <View style={s.info}>
-              <Text style={s.labelSm}>Pendientes</Text>
-              <Text style={s.valueSm}>{horas.pendientes} h</Text>
+              <Text style={s.labelSm}>Acumuladas</Text>
+              <Text style={s.valueSm}>{fmtHoras(horas.acumuladas)}</Text>
             </View>
           </View>
 
@@ -72,7 +73,7 @@ export function HoursSection({
 
             <View style={s.info}>
               <Text style={s.labelSm}>Registradas</Text>
-              <Text style={s.valueSm}>{horas.registradas} h</Text>
+              <Text style={s.valueSm}>{fmtHoras(horas.registradas)}</Text>
             </View>
           </View>
         </View>
@@ -142,6 +143,7 @@ const s = StyleSheet.create({
     minHeight: 138,
   },
   bigText: {
+    flex: 1,
     alignItems: 'flex-start',
   },
   info: {

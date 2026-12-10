@@ -20,10 +20,13 @@ public class InstructorPanelController(IInstructorPanelService service) : Contro
 
     // ----- Sesiones -----
 
-    /// <summary>Sesiones del periodo actual de los talleres del instructor; ?idTaller= filtra por uno.</summary>
+    /// <summary>
+    /// Sesiones del periodo actual de los talleres del instructor; ?idTaller= filtra por uno y
+    /// ?soloMias=true deja solo las que imparte el instructor autenticado.
+    /// </summary>
     [HttpGet("sesiones")]
-    public async Task<IActionResult> GetSesiones([FromQuery] long? idTaller)
-        => TryGetId(out var id) ? Responder(await service.GetSesionesAsync(id, idTaller)) : Forbid();
+    public async Task<IActionResult> GetSesiones([FromQuery] long? idTaller, [FromQuery] bool soloMias = false)
+        => TryGetId(out var id) ? Responder(await service.GetSesionesAsync(id, idTaller, soloMias)) : Forbid();
 
     [HttpPost("talleres/{idTaller:long}/sesiones")]
     public async Task<IActionResult> CreateSesion(long idTaller, PanelSesionRequest request)
@@ -69,7 +72,27 @@ public class InstructorPanelController(IInstructorPanelService service) : Contro
     public async Task<IActionResult> BajaAlumno(long idTaller, long idEstudiante)
         => TryGetId(out var id) ? Responder(await service.BajaAlumnoAsync(id, idTaller, idEstudiante)) : Forbid();
 
+    /// <summary>Pasa a emitidas las horas pendientes de un alumno del taller.</summary>
+    [HttpPost("talleres/{idTaller:long}/alumnos/{idEstudiante:long}/emitir")]
+    public async Task<IActionResult> EmitirAlumno(long idTaller, long idEstudiante)
+        => TryGetId(out var id) ? Responder(await service.EmitirHorasAsync(id, idTaller, idEstudiante)) : Forbid();
+
+    /// <summary>Pasa a emitidas las horas pendientes de todos los alumnos inscritos del taller.</summary>
+    [HttpPost("talleres/{idTaller:long}/emitir")]
+    public async Task<IActionResult> EmitirTodos(long idTaller)
+        => TryGetId(out var id) ? Responder(await service.EmitirHorasAsync(id, idTaller, null)) : Forbid();
+
+    /// <summary>Crea un estudiante que no existe en el sistema (con su cuenta) y lo inscribe en el taller.</summary>
+    [HttpPost("talleres/{idTaller:long}/alumnos/nuevo")]
+    public async Task<IActionResult> CrearAlumnoNuevo(long idTaller, PanelNuevoAlumnoRequest request)
+        => TryGetId(out var id) ? Responder(await service.CrearAlumnoNuevoAsync(id, idTaller, request)) : Forbid();
+
     // ----- Catálogos para el formulario de sesión -----
+
+    [HttpGet("carreras")]
+    public async Task<IActionResult> GetCarreras()
+        => TryGetId(out _) ? Responder(await service.GetCarrerasAsync()) : Forbid();
+
 
     [HttpGet("talleres/{idTaller:long}/horarios")]
     public async Task<IActionResult> GetHorarios(long idTaller)

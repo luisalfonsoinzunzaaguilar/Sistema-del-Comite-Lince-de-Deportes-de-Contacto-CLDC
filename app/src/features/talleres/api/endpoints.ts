@@ -1,6 +1,6 @@
-// Endpoints NUEVOS de la API (carpeta api-endpoints-mi): solo para el rol "estudiante".
-// Devuelven únicamente los datos del estudiante del token (claim id_estudiante).
+// Endpoints de la API solo para el rol "estudiante": devuelven únicamente los datos del estudiante del token.
 export const talleresEndpoints = {
   miResumen: '/api/mi/resumen',
-  miCalendario: '/api/mi/calendario',
+  miHoras: (idTaller: number | null) => `/api/mi/horas${idTaller ? `?idTaller=${idTaller}` : ''}`,
+  miCalendario: (idTaller: number | null) => `/api/mi/calendario${idTaller ? `?idTaller=${idTaller}` : ''}`,
 };

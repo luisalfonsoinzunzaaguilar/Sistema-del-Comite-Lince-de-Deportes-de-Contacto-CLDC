@@ -46,7 +46,7 @@ export function AltaAlumnoScreen() {
   }, [q, idTaller]);
 
   const inscribir = (e: EstudianteBusqueda) =>
-    Alert.alert('Alta de alumno', `¿Inscribir a ${e.nombre} en este taller a partir de hoy?`, [
+    Alert.alert('Alta de alumno existente', `¿Inscribir a ${e.nombre} en este taller a partir de hoy?`, [
       { text: 'Cancelar', style: 'cancel' },
       {
         text: 'Inscribir',
@@ -68,7 +68,7 @@ export function AltaAlumnoScreen() {
           <View>
             <HeaderBar onMenu={() => setMenu(true)} />
             <BackLink label="Volver" />
-            <Text style={s.title}>Alta de alumno</Text>
+            <Text style={s.title}>Alta de alumno existente</Text>
             <Text style={s.subtitle}>Busca por nombre o matrícula. Solo aparecen estudiantes aún no inscritos en el taller.</Text>
             <TextInput
               style={s.input}

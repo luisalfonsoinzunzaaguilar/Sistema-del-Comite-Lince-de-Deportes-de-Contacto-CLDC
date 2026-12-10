@@ -13,7 +13,7 @@ public record PanelResult<T>(T? Value, int Status = 200, string? Message = null)
 public interface IInstructorPanelService
 {
     Task<PanelResult<InstructorResumenResponse>> GetResumenAsync(long idInstructor);
-    Task<PanelResult<IEnumerable<PanelSesionDto>>> GetSesionesAsync(long idInstructor, long? idTaller);
+    Task<PanelResult<IEnumerable<PanelSesionDto>>> GetSesionesAsync(long idInstructor, long? idTaller, bool soloMias);
     Task<PanelResult<IEnumerable<PanelAlumnoDto>>> GetAlumnosAsync(long idInstructor, long idTaller);
     Task<PanelResult<IEnumerable<PanelEstudianteDto>>> BuscarEstudiantesAsync(long idInstructor, long idTaller, string? q);
     Task<PanelResult<IEnumerable<Instructor>>> GetInstructoresAsync(long idInstructor, long idTaller);
@@ -25,6 +25,9 @@ public interface IInstructorPanelService
     Task<PanelResult<object>> SetAsistenciaAsync(long idInstructor, long idSesion, PanelAsistenciaRequest request);
     Task<PanelResult<object>> AltaAlumnoAsync(long idInstructor, long idTaller, PanelAltaAlumnoRequest request);
     Task<PanelResult<object>> BajaAlumnoAsync(long idInstructor, long idTaller, long idEstudiante);
+    Task<PanelResult<PanelEmitirResultDto>> EmitirHorasAsync(long idInstructor, long idTaller, long? idEstudiante);
+    Task<PanelResult<IEnumerable<PanelCarreraDto>>> GetCarrerasAsync();
+    Task<PanelResult<object>> CrearAlumnoNuevoAsync(long idInstructor, long idTaller, PanelNuevoAlumnoRequest request);
 }
 
 public class InstructorPanelService(
@@ -50,12 +53,12 @@ public class InstructorPanelService(
         });
     }
 
-    public async Task<PanelResult<IEnumerable<PanelSesionDto>>> GetSesionesAsync(long idInstructor, long? idTaller)
+    public async Task<PanelResult<IEnumerable<PanelSesionDto>>> GetSesionesAsync(long idInstructor, long? idTaller, bool soloMias)
     {
         if (idTaller is long t && !await repository.ImparteTallerAsync(idInstructor, t))
             return Prohibido<IEnumerable<PanelSesionDto>>();
 
-        return new(await repository.GetSesionesAsync(idInstructor, idTaller));
+        return new(await repository.GetSesionesAsync(idInstructor, idTaller, soloMias));
     }
 
     public async Task<PanelResult<IEnumerable<PanelAlumnoDto>>> GetAlumnosAsync(long idInstructor, long idTaller)
@@ -70,6 +73,7 @@ public class InstructorPanelService(
             Nombre = r.Nombre,
             Matricula = r.Matricula,
             Semestre = r.Semestre,
+            Carrera = r.Carrera,
             FechaInscripcion = r.FechaInscripcion,
             HorasSemestre = ToHoras(r.AcumuladasSemestre, r.EmitidasSemestre),
             HorasHistorico = ToHoras(r.AcumuladasHistorico, r.EmitidasHistorico)
@@ -77,10 +81,9 @@ public class InstructorPanelService(
         return new(alumnos);
     }
 
-    // pendientes de emitir = acumuladas − emitidas, nunca negativo
-    private static PanelHorasDto ToHoras(decimal acumuladas, int emitidas) => new()
+    // pendientes de emitir = sesiones asistidas − emitidas, nunca negativo. La suma bruta no se expone.
+    private static PanelHorasDto ToHoras(decimal acumuladas, decimal emitidas) => new()
     {
-        Acumuladas = acumuladas,
         Emitidas = emitidas,
         Pendientes = Math.Max(acumuladas - emitidas, 0)
     };
@@ -211,6 +214,36 @@ public class InstructorPanelService(
         return await repository.BajaAlumnoAsync(idTaller, idEstudiante)
             ? new(null, 204)
             : NoEncontrado<object>("El alumno no tiene una inscripción vigente en este taller.");
+    }
+
+    /// <summary>Pasa a emitidas las horas pendientes de un alumno o, sin idEstudiante, de todos los inscritos del taller.</summary>
+    public async Task<PanelResult<PanelEmitirResultDto>> EmitirHorasAsync(long idInstructor, long idTaller, long? idEstudiante)
+    {
+        if (!await repository.ImparteTallerAsync(idInstructor, idTaller))
+            return Prohibido<PanelEmitirResultDto>();
+
+        return new(await repository.EmitirAsync(idTaller, idEstudiante));
+    }
+
+    public async Task<PanelResult<IEnumerable<PanelCarreraDto>>> GetCarrerasAsync()
+        => new(await repository.GetCarrerasAsync());
+
+    public async Task<PanelResult<object>> CrearAlumnoNuevoAsync(long idInstructor, long idTaller, PanelNuevoAlumnoRequest request)
+    {
+        if (!await repository.ImparteTallerAsync(idInstructor, idTaller))
+            return Prohibido<object>();
+
+        request.Nombre = request.Nombre.Trim();
+        request.Matricula = request.Matricula.Trim();
+
+        if (!await repository.CarreraExisteAsync(request.IdCarrera))
+            return Invalido<object>(400, "La carrera elegida no existe.");
+        if (await repository.MatriculaExisteAsync(request.Matricula))
+            return Invalido<object>(409, "Ya existe un estudiante con esa matrícula. Usa \"Alta de alumno existente\".");
+
+        var hash = BCrypt.Net.BCrypt.HashPassword(request.Password);
+        await repository.CrearAlumnoNuevoAsync(idTaller, request, hash);
+        return new(null, 201);
     }
 
     private static DateOnly HoyCuliacan()

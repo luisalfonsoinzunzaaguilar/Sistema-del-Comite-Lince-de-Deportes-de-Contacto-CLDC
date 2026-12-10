@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { getMiResumen } from '@/features/talleres/api/talleresApi';
+import { fmtFechaLarga } from '@/features/instructor/format';
+import { BackLink } from '@/shared/components/BackLink';
 import { Card } from '@/shared/components/Card';
 import { HeaderBar } from '@/shared/components/HeaderBar';
 import { Screen } from '@/shared/components/Screen';
@@ -20,17 +22,30 @@ export default function Perfil() {
 
   return (
     <>
-      <Screen header={<HeaderBar onMenu={() => setMenu(true)} />}>
+      <Screen
+        header={
+          <View>
+            <HeaderBar onMenu={() => setMenu(true)} />
+            {(esEstudiante || esInstructor) && <BackLink label="Volver" />}
+          </View>
+        }
+      >
         <Card style={{ gap: 10 }}>
           {esEstudiante ? (
-            <DatosEstudiante />
+            <DatosEstudiante login={session?.login ?? '-'} />
           ) : esInstructor ? (
-            <DatosInstructor />
+            <>
+              <DatosInstructor />
+              <Row k="Usuario" v={session?.login ?? '-'} />
+              <Row k="Rol" v={ROL[session?.rol ?? ''] ?? session?.rol ?? '-'} />
+            </>
           ) : (
-            <Text style={s.name}>{session?.login}</Text>
+            <>
+              <Text style={s.name}>{session?.login}</Text>
+              <Row k="Usuario" v={session?.login ?? '-'} />
+              <Row k="Rol" v={ROL[session?.rol ?? ''] ?? session?.rol ?? '-'} />
+            </>
           )}
-          <Row k="Usuario" v={session?.login ?? '-'} />
-          <Row k="Rol" v={ROL[session?.rol ?? ''] ?? session?.rol ?? '-'} />
         </Card>
         <Pressable onPress={() => void signOut()} style={s.btn}>
           <Text style={s.btnText}>Cerrar sesión</Text>
@@ -41,15 +56,22 @@ export default function Perfil() {
   );
 }
 
-/** Nombre, matrícula y semestre vienen de GET /api/mi/resumen (el JWT no trae el nombre). */
-function DatosEstudiante() {
+/**
+ * Datos del estudiante (GET /api/mi/resumen): nombre, matrícula, carrera (antes que el semestre), semestre y la
+ * fecha de inscripción más antigua entre todas sus inscripciones. No se muestra el rol.
+ */
+function DatosEstudiante({ login }: { login: string }) {
   const { data } = useAsync(getMiResumen);
   if (!data) return null;
+  const e = data.estudiante;
   return (
     <>
-      <Text style={s.name}>{data.estudiante.nombre}</Text>
-      <Row k="Matrícula" v={data.estudiante.matricula} />
-      <Row k="Semestre" v={data.estudiante.semestre} />
+      <Text style={s.name}>{e.nombre}</Text>
+      <Row k="Matrícula" v={e.matricula} />
+      <Row k="Carrera" v={e.carrera} />
+      <Row k="Semestre" v={e.semestre} />
+      <Row k="Fecha de inscripción" v={e.fechaInscripcion ? fmtFechaLarga(e.fechaInscripcion) : '-'} />
+      <Row k="Usuario" v={login} />
     </>
   );
 }
@@ -75,9 +97,9 @@ const Row = ({ k, v }: { k: string; v: string }) => (
 
 const s = StyleSheet.create({
   name: { fontSize: 22, fontWeight: '900', color: colors.primary },
-  row: { flexDirection: 'row', justifyContent: 'space-between' },
+  row: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 },
   k: { color: colors.textMuted },
-  v: { color: colors.text, fontWeight: '700' },
+  v: { color: colors.text, fontWeight: '700', flexShrink: 1, textAlign: 'right' },
   btn: { backgroundColor: colors.primary, borderRadius: radius.pill, padding: 14, alignItems: 'center' },
   btnText: { color: '#fff', fontWeight: '800' },
 });

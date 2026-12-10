@@ -43,7 +43,7 @@ public class ComitePanelResponse
     public decimal HorasAcumuladas { get; set; }
 
     /// <summary>Suma de Historial_Taller.horas_emitidas del taller en el periodo.</summary>
-    public int HorasEmitidas { get; set; }
+    public decimal HorasEmitidas { get; set; }
 
     /// <summary>Miembros del taller al cierre del periodo (o a hoy, si el periodo sigue en curso).</summary>
     public int TotalMiembros { get; set; }
@@ -97,7 +97,7 @@ public class ComiteSesionDetalleDto : ComiteSesionDto
 public class ComiteHorasRow
 {
     public decimal HorasAcumuladas { get; set; }
-    public int HorasEmitidas { get; set; }
+    public decimal HorasEmitidas { get; set; }
 }
 
 public class ComiteMiembrosRow

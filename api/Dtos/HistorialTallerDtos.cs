@@ -4,11 +4,11 @@ namespace ComiteLince.Api.Dtos;
 
 public class HistorialTallerCreateRequest
 {
-    [Range(0, short.MaxValue)]
-    public short HorasRegistradas { get; set; }
+    [Range(0, 9999.99)]
+    public decimal HorasRegistradas { get; set; }
 
-    [Range(0, short.MaxValue)]
-    public short HorasEmitidas { get; set; }
+    [Range(0, 9999.99)]
+    public decimal HorasEmitidas { get; set; }
 
     [Range(1, long.MaxValue)]
     public long IdTaller { get; set; }
@@ -22,9 +22,9 @@ public class HistorialTallerCreateRequest
 
 public class HistorialTallerUpdateRequest
 {
-    [Range(0, short.MaxValue)]
-    public short HorasRegistradas { get; set; }
+    [Range(0, 9999.99)]
+    public decimal HorasRegistradas { get; set; }
 
-    [Range(0, short.MaxValue)]
-    public short HorasEmitidas { get; set; }
+    [Range(0, 9999.99)]
+    public decimal HorasEmitidas { get; set; }
 }

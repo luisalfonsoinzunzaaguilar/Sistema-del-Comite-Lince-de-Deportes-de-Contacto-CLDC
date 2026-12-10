@@ -19,6 +19,9 @@ export const hoyISO = () => {
 export const fmtFecha = (iso: string) =>
   new Date(iso + 'T12:00:00').toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' });
 
+export const fmtFechaLarga = (iso: string) =>
+  new Date(iso + 'T12:00:00').toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' });
+
 export const fmtHoras = (n: number) => `${Number(n.toFixed(2))} h`;
 
 export const rango = (ini: string | null, fin: string | null) =>

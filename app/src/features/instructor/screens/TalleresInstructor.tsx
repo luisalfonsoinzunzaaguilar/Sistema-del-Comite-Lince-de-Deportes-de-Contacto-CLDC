@@ -13,12 +13,14 @@ import { colors, radius } from '@/shared/constants/theme';
 import { useAsync } from '@/shared/hooks/useAsync';
 import { useFocusReload } from '@/shared/hooks/useFocusReload';
 import { useOcultarBarra } from '@/shared/hooks/useOcultarBarra';
+import { useTallerSeleccionado } from '@/shared/hooks/useTallerSeleccionado';
 import { getInstructorResumen } from '../api/instructorApi';
 
 export function TalleresInstructor() {
   const { data, error, loading, reload } = useAsync(getInstructorResumen);
   const [menu, setMenu] = useState(false);
   useFocusReload(reload);
+  const { seleccionar } = useTallerSeleccionado();
   useOcultarBarra(); // esta pantalla no lleva barra inferior: el Perfil está en el menú lateral
 
   if (loading && !data) return <Loading />;
@@ -49,7 +51,10 @@ export function TalleresInstructor() {
         {data.talleres.map((t) => (
           <Pressable
             key={t.idTaller}
-            onPress={() => router.push(`/talleres/${t.idTaller}` as Href)}
+            onPress={() => {
+              seleccionar({ id: t.idTaller, nombre: t.nombre });
+              router.navigate('/sesiones' as Href);
+            }}
             style={({ pressed }) => pressed && s.pressed}
           >
             <Card style={s.row}>

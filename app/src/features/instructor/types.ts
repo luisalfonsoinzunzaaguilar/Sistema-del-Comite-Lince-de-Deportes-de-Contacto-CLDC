@@ -29,10 +29,10 @@ export interface SesionInstructor {
   inscritos: number;
 }
 
+/** El instructor solo ve dos cifras: lo que falta por emitir y lo ya emitido. */
 export interface HorasAlumno {
-  acumuladas: number; // duración de las sesiones asistidas
-  emitidas: number; // ya incluidas en constancia
-  pendientes: number; // acumuladas - emitidas
+  emitidas: number; // ya incluidas en constancia (Historial_Taller.horas_emitidas)
+  pendientes: number; // por emitir = sesiones asistidas − emitidas
 }
 
 export interface AlumnoInstructor {
@@ -40,6 +40,7 @@ export interface AlumnoInstructor {
   nombre: string;
   matricula: string;
   semestre: string;
+  carrera: string;
   fechaInscripcion: string;
   horasSemestre: HorasAlumno;
   horasHistorico: HorasAlumno;
@@ -79,4 +80,23 @@ export interface SesionForm {
   horaInicio: string | null; // HH:mm
   horaFin: string | null;
   idInstructor: number | null;
+}
+
+export interface ResultadoEmitir {
+  horasEmitidas: number; // horas que se pasaron a emitidas en esta operación
+  alumnos: number;
+}
+
+export interface Carrera {
+  idCarrera: number;
+  nombre: string;
+}
+
+/** Cuerpo de POST /talleres/{id}/alumnos/nuevo */
+export interface NuevoAlumnoForm {
+  nombre: string;
+  matricula: string;
+  idCarrera: number;
+  semestre: string;
+  password: string;
 }

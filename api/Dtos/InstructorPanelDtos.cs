@@ -42,15 +42,16 @@ public class PanelSesionDto
     public int Inscritos { get; set; }
 }
 
+/// <summary>
+/// El instructor solo maneja dos cifras: lo que falta por emitir y lo ya emitido.
+/// (La suma bruta de las sesiones asistidas es interna y no se expone.)
+/// </summary>
 public class PanelHorasDto
 {
-    /// <summary>Duración de las sesiones a las que asistió.</summary>
-    public decimal Acumuladas { get; set; }
-
     /// <summary>Horas que el instructor ya incluyó en constancia (Historial_Taller.horas_emitidas).</summary>
-    public int Emitidas { get; set; }
+    public decimal Emitidas { get; set; }
 
-    /// <summary>Acumuladas − emitidas (mínimo 0): lo que falta por emitir.</summary>
+    /// <summary>Duración de las sesiones asistidas − emitidas (mínimo 0): lo que falta por emitir.</summary>
     public decimal Pendientes { get; set; }
 }
 
@@ -60,6 +61,7 @@ public class PanelAlumnoDto
     public string Nombre { get; set; } = string.Empty;
     public string Matricula { get; set; } = string.Empty;
     public string Semestre { get; set; } = string.Empty;
+    public string Carrera { get; set; } = string.Empty;
     public DateOnly FechaInscripcion { get; set; }
     public PanelHorasDto HorasSemestre { get; set; } = new();
     public PanelHorasDto HorasHistorico { get; set; } = new();
@@ -72,11 +74,12 @@ public class PanelAlumnoRow
     public string Nombre { get; set; } = string.Empty;
     public string Matricula { get; set; } = string.Empty;
     public string Semestre { get; set; } = string.Empty;
+    public string Carrera { get; set; } = string.Empty;
     public DateOnly FechaInscripcion { get; set; }
     public decimal AcumuladasSemestre { get; set; }
-    public int EmitidasSemestre { get; set; }
+    public decimal EmitidasSemestre { get; set; }
     public decimal AcumuladasHistorico { get; set; }
-    public int EmitidasHistorico { get; set; }
+    public decimal EmitidasHistorico { get; set; }
 }
 
 public class PanelAsistenciaDto
@@ -124,4 +127,44 @@ public class PanelAltaAlumnoRequest
 {
     [Range(1, long.MaxValue)]
     public long IdEstudiante { get; set; }
+}
+
+public class PanelCarreraDto
+{
+    public long IdCarrera { get; set; }
+    public string Nombre { get; set; } = string.Empty;
+}
+
+/// <summary>Resultado de pasar horas pendientes a emitidas.</summary>
+public class PanelEmitirResultDto
+{
+    /// <summary>Total de horas que se pasaron a emitidas en esta operación.</summary>
+    public decimal HorasEmitidas { get; set; }
+
+    /// <summary>Alumnos a los que se les emitieron horas.</summary>
+    public int Alumnos { get; set; }
+}
+
+/// <summary>Crea un estudiante desde cero (con su cuenta) e inscribe en el taller del instructor.</summary>
+public class PanelNuevoAlumnoRequest
+{
+    [Required]
+    [StringLength(150, MinimumLength = 3)]
+    public string Nombre { get; set; } = string.Empty;
+
+    [Required]
+    [RegularExpression(@"^[0-9]{8}$", ErrorMessage = "La matrícula debe tener exactamente 8 dígitos.")]
+    public string Matricula { get; set; } = string.Empty;
+
+    [Range(1, long.MaxValue)]
+    public long IdCarrera { get; set; }
+
+    [Required]
+    [AllowedValues("1ero", "2ndo", "3ero", "4to", "5to", "6to", "7mo", "8vo", "Postgrado")]
+    public string Semestre { get; set; } = string.Empty;
+
+    /// <summary>Contraseña inicial de la cuenta; el login del estudiante es su matrícula.</summary>
+    [Required]
+    [StringLength(100, MinimumLength = 6)]
+    public string Password { get; set; } = string.Empty;
 }

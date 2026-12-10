@@ -1,6 +1,7 @@
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { AuthProvider, useAuth } from '@/shared/hooks/useAuth';
+import { TallerSeleccionadoProvider } from '@/shared/hooks/useTallerSeleccionado';
 import { Loading } from '@/shared/components/ScreenState';
 
 /**
@@ -18,6 +19,14 @@ function Navigation() {
       <Stack.Protected guard={loggedIn}>
         <Stack.Screen name="index" />
         <Stack.Screen name="(tabs)" />
+        {/* Selección de taller y perfil de estudiante/instructor: sin barra inferior */}
+        <Stack.Screen name="seleccion-taller" />
+        <Stack.Screen name="mi-perfil" />
+        {/* Formularios del instructor: se abren encima de las pestañas y al volver se regresa a la pestaña de origen */}
+        <Stack.Screen name="sesion-form" />
+        <Stack.Screen name="alta-alumno" />
+        <Stack.Screen name="nuevo-alumno" />
+        <Stack.Screen name="asistencia/[idSesion]" />
       </Stack.Protected>
       <Stack.Protected guard={!loggedIn}>
         <Stack.Screen name="login" />
@@ -30,7 +39,9 @@ export default function RootLayout() {
   return (
     <AuthProvider>
       <StatusBar style="dark" />
-      <Navigation />
+      <TallerSeleccionadoProvider>
+        <Navigation />
+      </TallerSeleccionadoProvider>
     </AuthProvider>
   );
 }

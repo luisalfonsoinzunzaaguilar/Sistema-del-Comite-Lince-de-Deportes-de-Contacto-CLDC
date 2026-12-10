@@ -3,11 +3,15 @@ import { router, type Href } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Dimensions, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { getMiResumen } from '@/features/talleres/api/talleresApi';
 import { colors } from '@/shared/constants/theme';
 import { useAuth } from '@/shared/hooks/useAuth';
 
 const ROL: Record<string, string> = { estudiante: 'Estudiante', instructor: 'Instructor', comite: 'Comité' };
 const ANCHO = Math.min(Dimensions.get('window').width * 0.78, 320);
+
+// Nombre completo del estudiante por login, para no pedirlo cada vez que se abre el menú
+const nombres = new Map<string, string>();
 
 /** Menú lateral: una card a la izquierda, de arriba a abajo, con Perfil y, debajo, Cerrar sesión. */
 export function UserMenu({ visible, onClose }: { visible: boolean; onClose: () => void }) {
@@ -15,6 +19,24 @@ export function UserMenu({ visible, onClose }: { visible: boolean; onClose: () =
   const insets = useSafeAreaInsets();
   const x = useRef(new Animated.Value(-ANCHO)).current;
   const [montado, setMontado] = useState(visible); // se mantiene montado mientras corre la animación de salida
+  const login = session?.login ?? '';
+  const esEstudiante = session?.rol === 'estudiante';
+  const [nombre, setNombre] = useState<string | null>(nombres.get(login) ?? null);
+
+  // El JWT no trae el nombre: el del estudiante sale de su relación con Estudiante (GET /api/mi/resumen)
+  useEffect(() => {
+    if (!visible || !esEstudiante || nombre) return;
+    let cancelado = false;
+    getMiResumen()
+      .then((r) => {
+        nombres.set(login, r.estudiante.nombre);
+        if (!cancelado) setNombre(r.estudiante.nombre);
+      })
+      .catch(() => {});
+    return () => {
+      cancelado = true;
+    };
+  }, [visible, esEstudiante, nombre, login]);
 
   useEffect(() => {
     if (visible) {
@@ -47,8 +69,8 @@ export function UserMenu({ visible, onClose }: { visible: boolean; onClose: () =
           </View>
 
           <View style={s.user}>
-            <Text style={s.login} numberOfLines={1}>
-              {session?.login}
+            <Text style={s.login} numberOfLines={2}>
+              {esEstudiante ? (nombre ?? session?.login) : session?.login}
             </Text>
             <Text style={s.rol}>{ROL[session?.rol ?? ''] ?? session?.rol}</Text>
           </View>
@@ -58,7 +80,7 @@ export function UserMenu({ visible, onClose }: { visible: boolean; onClose: () =
             label="Perfil"
             onPress={() => {
               onClose();
-              router.navigate('/perfil' as Href);
+              router.navigate((session?.rol === 'comite' ? '/perfil' : '/mi-perfil') as Href);
             }}
           />
           <Item

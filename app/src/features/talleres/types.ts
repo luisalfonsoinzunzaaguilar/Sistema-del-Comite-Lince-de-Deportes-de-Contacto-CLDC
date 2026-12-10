@@ -1,27 +1,36 @@
-// ---------- Forma exacta del JSON de la API (GET /api/mi/resumen y /api/mi/calendario) ----------
-export interface HorasApi {
-  emitidas: number; // Historial_Taller.horas_emitidas (suma)
-  registradas: number; // Historial_Taller.horas_registradas (suma)
-}
-
+// ---------- Forma exacta del JSON de la API (GET /api/mi/*) ----------
 export interface MiEstudiante {
   nombre: string;
   matricula: string;
   semestre: string;
+  carrera: string;
+  fechaInscripcion: string | null; // la inscripción más antigua de todas las que tiene, yyyy-MM-dd
 }
 
 export interface TallerInscrito {
   idTaller: number;
   nombre: string;
   instructor: string | null; // instructor(es) del taller en el periodo activo
-  fechaInscripcion: string; // Inscripcion.fecha_inicio, yyyy-MM-dd
+  fechaInscripcion: string; // la inscripción más antigua en ese taller, yyyy-MM-dd
 }
 
-export interface MiResumenApi {
+/** GET /api/mi/resumen */
+export interface ResumenEstudiante {
   estudiante: MiEstudiante;
   talleres: TallerInscrito[];
-  horasSemestre: HorasApi; // periodo activo
-  horasHistorico: HorasApi; // todos los periodos
+}
+
+export interface Horas {
+  acumuladas: number; // sesiones asistidas − emitidas (lo que aún no se emite)
+  pendientesRegistrar: number; // emitidas − registradas
+  registradas: number;
+}
+
+/** GET /api/mi/horas?idTaller= (sin idTaller: todos los talleres juntos) */
+export interface HorasTaller {
+  fechaInscripcion: string; // yyyy-MM-dd
+  semestre: Horas;
+  historico: Horas;
 }
 
 export interface SesionApi {
@@ -32,20 +41,6 @@ export interface SesionApi {
   horaInicio: string | null; // HH:mm:ss
   horaFin: string | null;
   asistio: boolean | null; // null = la sesión aún no ocurre
-}
-
-// ---------- Modelos que usan las pantallas ----------
-export interface Horas {
-  emitidas: number;
-  pendientes: number; // calculado en la app: registradas - emitidas (mínimo 0)
-  registradas: number;
-}
-
-export interface ResumenEstudiante {
-  estudiante: MiEstudiante;
-  talleres: TallerInscrito[];
-  semestre: Horas;
-  historico: Horas;
 }
 
 export interface SesionCalendario {

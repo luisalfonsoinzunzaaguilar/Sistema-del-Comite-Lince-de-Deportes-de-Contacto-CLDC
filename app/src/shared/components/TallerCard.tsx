@@ -8,23 +8,26 @@ import { Card } from './Card';
 export function TallerCard({
   taller,
   onDetail,
+  comite = false,
 }: {
   taller: TallerInscrito | null;
   onDetail?: () => void;
+  /** Tarjeta "Comite Lince de Deportes de Contacto": no es un taller, junta los datos de todos. */
+  comite?: boolean;
 }) {
   return (
     <Pressable
       onPress={onDetail}
-      disabled={!taller}
+      disabled={!taller && !comite}
       style={({ pressed }) => [
         s.wrapper,
-        pressed && taller && s.pressed,
+        pressed && (taller || comite) && s.pressed,
       ]}
     >
       <Card style={s.row}>
         <View style={s.avatar}>
           <Ionicons
-            name="shield-half-outline"
+            name={comite ? 'people-outline' : 'shield-half-outline'}
             size={34}
             color="#FFFFFF"
           />
@@ -32,17 +35,19 @@ export function TallerCard({
 
         <View style={s.info}>
           <Text style={s.name}>
-            {taller?.nombre ?? 'Sin taller'}
+            {comite ? 'Comite Lince de Deportes de Contacto' : (taller?.nombre ?? 'Sin taller')}
           </Text>
 
           <Text style={s.sub}>
-            {taller
-              ? (taller.instructor ?? 'Instructor por asignar')
-              : 'Aún no estás inscrito'}
+            {comite
+              ? 'Todos mis talleres en conjunto'
+              : taller
+                ? (taller.instructor ?? 'Instructor por asignar')
+                : 'Aún no estás inscrito'}
           </Text>
         </View>
 
-        {taller && (
+        {(taller || comite) && (
           <View style={s.pill}>
             <Text style={s.pillText}>Ver detalle</Text>
             <Ionicons
@@ -85,7 +90,7 @@ const s = StyleSheet.create({
     flex: 1,
   },
   name: {
-    fontSize: 21,
+    fontSize: 19,
     fontWeight: '900',
     color: colors.primary,
   },

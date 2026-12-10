@@ -2,10 +2,13 @@ import { apiClient } from '@/shared/api/apiClient';
 import type {
   AlumnoInstructor,
   AsistenciaAlumno,
+  Carrera,
   EstudianteBusqueda,
   HorarioTaller,
   InstructorHabilitado,
   InstructorResumen,
+  NuevoAlumnoForm,
+  ResultadoEmitir,
   SesionForm,
   SesionInstructor,
 } from '../types';
@@ -32,8 +35,9 @@ const toBody = (f: SesionForm) => ({
 
 export const getInstructorResumen = () => apiClient.get<InstructorResumen>(ep.resumen);
 
-export async function getSesiones(idTaller?: number): Promise<SesionInstructor[]> {
-  const list = await apiClient.get<SesionInstructor[]>(ep.sesiones(idTaller));
+/** soloMias = true deja únicamente las sesiones que imparte el instructor que inició sesión. */
+export async function getSesiones(idTaller?: number, soloMias = false): Promise<SesionInstructor[]> {
+  const list = await apiClient.get<SesionInstructor[]>(ep.sesiones(idTaller, soloMias));
   return list.map(normalizeSesion);
 }
 
@@ -59,6 +63,19 @@ export const buscarEstudiantes = (idTaller: number, q: string) =>
 
 export const altaAlumno = (idTaller: number, idEstudiante: number) =>
   apiClient.post<void>(ep.alumnos(idTaller), { idEstudiante });
+
+/** Alta de un estudiante que no existe en el sistema: se crea con su cuenta y queda inscrito en este taller. */
+export const crearAlumnoNuevo = (idTaller: number, form: NuevoAlumnoForm) =>
+  apiClient.post<void>(ep.alumnoNuevo(idTaller), form);
+
+export const getCarreras = () => apiClient.get<Carrera[]>(ep.carreras);
+
+/** Pasa a emitidas las horas pendientes de un alumno del taller. */
+export const emitirHorasAlumno = (idTaller: number, idEstudiante: number) =>
+  apiClient.post<ResultadoEmitir>(ep.emitirAlumno(idTaller, idEstudiante));
+
+/** Pasa a emitidas las horas pendientes de todos los alumnos inscritos del taller. */
+export const emitirHorasTodos = (idTaller: number) => apiClient.post<ResultadoEmitir>(ep.emitirTodos(idTaller));
 
 export const bajaAlumno = (idTaller: number, idEstudiante: number) =>
   apiClient.delete<void>(ep.alumno(idTaller, idEstudiante));

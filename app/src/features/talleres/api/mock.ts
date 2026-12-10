@@ -1,10 +1,20 @@
-import type { ResumenEstudiante, SesionCalendario } from '../types';
+import type { HorasTaller, ResumenEstudiante, SesionCalendario } from '../types';
 
 export const mockResumen: ResumenEstudiante = {
-  estudiante: { nombre: 'Luis Alfonso Inzunza Aguilar', matricula: '24040013', semestre: '3ero' },
+  estudiante: {
+    nombre: 'Luis Alfonso Inzunza Aguilar',
+    matricula: '24040013',
+    semestre: '3ero',
+    carrera: 'Ingeniería en Software',
+    fechaInscripcion: '2026-08-17',
+  },
   talleres: [{ idTaller: 1, nombre: 'Kendo', instructor: 'Filo Lince', fechaInscripcion: '2026-08-17' }],
-  semestre: { emitidas: 16, pendientes: 4, registradas: 20 },
-  historico: { emitidas: 16, pendientes: 8, registradas: 24 },
+};
+
+export const mockHoras: HorasTaller = {
+  fechaInscripcion: '2026-08-17',
+  semestre: { acumuladas: 4, pendientesRegistrar: 16, registradas: 4 },
+  historico: { acumuladas: 8, pendientesRegistrar: 16, registradas: 8 },
 };
 
 export const mockCalendario: SesionCalendario[] = [

@@ -1,43 +1,46 @@
 import { USE_MOCK_DATA } from '@/shared/constants/config';
 import { apiClient } from '@/shared/api/apiClient';
-import type { Horas, HorasApi, MiResumenApi, ResumenEstudiante, SesionApi, SesionCalendario } from '../types';
+import type { HorasTaller, ResumenEstudiante, SesionApi, SesionCalendario } from '../types';
 import { talleresEndpoints } from './endpoints';
-import { mockCalendario, mockResumen } from './mock';
+import { mockCalendario, mockHoras, mockResumen } from './mock';
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-/** La API guarda horas emitidas y registradas; "pendientes" = acumuladas que aún no se emiten. */
-const toHoras = (h: HorasApi): Horas => ({
-  emitidas: h.emitidas,
-  registradas: h.registradas,
-  pendientes: Math.max(h.registradas - h.emitidas, 0),
-});
-
 const hhmm = (t: string | null) => (t ? t.slice(0, 5) : null);
+const dia = (f: string) => f.slice(0, 10);
 
 export async function getMiResumen(): Promise<ResumenEstudiante> {
   if (USE_MOCK_DATA) {
     await wait(400);
     return mockResumen;
   }
-  const r = await apiClient.get<MiResumenApi>(talleresEndpoints.miResumen);
+  const r = await apiClient.get<ResumenEstudiante>(talleresEndpoints.miResumen);
   return {
-    estudiante: r.estudiante,
-    talleres: r.talleres,
-    semestre: toHoras(r.horasSemestre),
-    historico: toHoras(r.horasHistorico),
+    estudiante: { ...r.estudiante, fechaInscripcion: r.estudiante.fechaInscripcion ? dia(r.estudiante.fechaInscripcion) : null },
+    talleres: r.talleres.map((t) => ({ ...t, fechaInscripcion: dia(t.fechaInscripcion) })),
   };
 }
 
-export async function getMiCalendario(): Promise<SesionCalendario[]> {
+/** Horas de un solo taller; con idTaller = null son las de todos los talleres juntos ("Comité Lince"). */
+export async function getMisHoras(idTaller: number | null): Promise<HorasTaller> {
+  if (USE_MOCK_DATA) {
+    await wait(400);
+    return mockHoras;
+  }
+  const r = await apiClient.get<HorasTaller>(talleresEndpoints.miHoras(idTaller));
+  return { ...r, fechaInscripcion: dia(r.fechaInscripcion) };
+}
+
+/** Sesiones de un solo taller; con idTaller = null, las de todos los talleres en los que está inscrito. */
+export async function getMiCalendario(idTaller: number | null): Promise<SesionCalendario[]> {
   if (USE_MOCK_DATA) {
     await wait(400);
     return mockCalendario;
   }
-  const sesiones = await apiClient.get<SesionApi[]>(talleresEndpoints.miCalendario);
+  const sesiones = await apiClient.get<SesionApi[]>(talleresEndpoints.miCalendario(idTaller));
   return sesiones.map((s) => ({
     id: s.idSesion,
-    fecha: s.fecha.slice(0, 10),
+    fecha: dia(s.fecha),
     horaInicio: hhmm(s.horaInicio),
     horaFin: hhmm(s.horaFin),
     taller: s.taller,

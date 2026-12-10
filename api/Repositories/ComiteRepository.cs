@@ -131,7 +131,7 @@ public class ComiteRepository(IDbConnectionFactory factory) : IComiteRepository
                 FULL OUTER JOIN emitidas e ON e.id_estudiante = a.id_estudiante
             )
             SELECT COALESCE(ROUND(SUM(GREATEST(asistidas - emitidas, 0)), 2), 0) AS horas_acumuladas,
-                   COALESCE(SUM(emitidas), 0)::int AS horas_emitidas
+                   COALESCE(ROUND(SUM(emitidas), 2), 0) AS horas_emitidas
             FROM por_alumno
             """;
         return await conn.QuerySingleAsync<ComiteHorasRow>(sql, new { IdTaller = idTaller, IdPeriodo = idPeriodo });

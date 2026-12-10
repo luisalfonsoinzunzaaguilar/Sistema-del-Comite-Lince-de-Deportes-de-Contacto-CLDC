@@ -5,6 +5,10 @@ public class MiEstudianteDto
     public string Nombre { get; set; } = string.Empty;
     public string Matricula { get; set; } = string.Empty;
     public string Semestre { get; set; } = string.Empty;
+    public string Carrera { get; set; } = string.Empty;
+
+    /// <summary>La inscripción más antigua del estudiante entre todos sus talleres (vigentes o no).</summary>
+    public DateOnly? FechaInscripcion { get; set; }
 }
 
 public class MiTallerDto
@@ -17,16 +21,28 @@ public class MiTallerDto
 
 public class MiHorasDto
 {
-    public int Emitidas { get; set; }
-    public int Registradas { get; set; }
+    /// <summary>Duración de las sesiones asistidas menos las horas ya emitidas (lo que aún no se emite).</summary>
+    public decimal Acumuladas { get; set; }
+
+    /// <summary>Horas emitidas que el estudiante todavía no registra: emitidas − registradas.</summary>
+    public decimal PendientesRegistrar { get; set; }
+
+    public decimal Registradas { get; set; }
 }
 
 public class MiResumenResponse
 {
     public MiEstudianteDto Estudiante { get; set; } = new();
     public List<MiTallerDto> Talleres { get; set; } = [];
-    public MiHorasDto HorasSemestre { get; set; } = new();
-    public MiHorasDto HorasHistorico { get; set; } = new();
+}
+
+/// <summary>Horas de un taller (o de todos, si no se indica) y fecha de inscripción correspondiente.</summary>
+public class MiHorasResponse
+{
+    /// <summary>Del taller indicado: su inscripción más antigua. Sin taller: la más antigua de todas.</summary>
+    public DateOnly FechaInscripcion { get; set; }
+    public MiHorasDto Semestre { get; set; } = new();
+    public MiHorasDto Historico { get; set; } = new();
 }
 
 public class MiSesionDto
