@@ -7,7 +7,7 @@ import { getMiResumen } from '@/features/talleres/api/talleresApi';
 import { colors } from '@/shared/constants/theme';
 import { useAuth } from '@/shared/hooks/useAuth';
 
-const ROL: Record<string, string> = { estudiante: 'Estudiante', instructor: 'Instructor', comite: 'Comité' };
+const ROL: Record<string, string> = { estudiante: 'Estudiante', instructor: 'Instructor', comite: 'Comité', administrador: 'Administrador' };
 const ANCHO = Math.min(Dimensions.get('window').width * 0.78, 320);
 
 // Nombre completo del estudiante por login, para no pedirlo cada vez que se abre el menú
@@ -80,7 +80,7 @@ export function UserMenu({ visible, onClose }: { visible: boolean; onClose: () =
             label="Perfil"
             onPress={() => {
               onClose();
-              router.navigate((session?.rol === 'comite' ? '/perfil' : '/mi-perfil') as Href);
+              router.navigate((session?.rol === 'comite' || session?.rol === 'administrador' ? '/perfil' : '/mi-perfil') as Href);
             }}
           />
           <Item

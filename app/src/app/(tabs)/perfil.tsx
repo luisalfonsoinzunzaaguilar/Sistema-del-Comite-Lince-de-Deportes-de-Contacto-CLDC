@@ -12,7 +12,7 @@ import { useAsync } from '@/shared/hooks/useAsync';
 import { useAuth } from '@/shared/hooks/useAuth';
 import { getInstructorResumen } from '@/features/instructor/api/instructorApi';
 
-const ROL: Record<string, string> = { estudiante: 'Estudiante', instructor: 'Instructor', comite: 'Comité' };
+const ROL: Record<string, string> = { estudiante: 'Estudiante', instructor: 'Instructor', comite: 'Comité', administrador: 'Administrador' };
 
 export default function Perfil() {
   const { session, signOut } = useAuth();

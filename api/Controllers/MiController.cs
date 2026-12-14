@@ -8,7 +8,7 @@ namespace ComiteLince.Api.Controllers;
 /// <summary>Datos del estudiante autenticado. El id sale del claim "id_estudiante" del JWT, nunca de la URL.</summary>
 [ApiController]
 [Route("api/mi")]
-[Authorize(Roles = "estudiante")]
+[Authorize(Roles = Roles.Estudiante)]
 public class MiController(IMiService service) : ControllerBase
 {
     [HttpGet("resumen")]

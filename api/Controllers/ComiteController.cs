@@ -7,11 +7,11 @@ namespace ComiteLince.Api.Controllers;
 
 /// <summary>
 /// Módulo del comité: solo lectura, de todos los talleres y periodos.
-/// Exige el rol "comite" en el JWT.
+/// Exige el rol "comite" (o "administrador", que puede consultarlo) en el JWT.
 /// </summary>
 [ApiController]
 [Route("api/comite")]
-[Authorize(Roles = "comite")]
+[Authorize(Roles = Roles.Comite + "," + Roles.Administrador)]
 public class ComiteController(IComiteService service) : ControllerBase
 {
     /// <summary>Talleres y periodos disponibles para filtrar, y el periodo actual.</summary>

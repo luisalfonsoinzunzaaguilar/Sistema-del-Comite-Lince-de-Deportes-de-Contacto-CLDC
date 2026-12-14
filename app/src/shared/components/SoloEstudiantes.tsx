@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors } from '@/shared/constants/theme';
 import { useAuth } from '@/shared/hooks/useAuth';
 
-const ROL: Record<string, string> = { estudiante: 'Estudiante', instructor: 'Instructor', comite: 'Comité' };
+const ROL: Record<string, string> = { estudiante: 'Estudiante', instructor: 'Instructor', comite: 'Comité', administrador: 'Administrador' };
 
 /** Las pantallas de Talleres y Calendario son la vista del estudiante; el instructor y el comité tienen las suyas. Esta pantalla queda como respaldo para cualquier otro rol. */
 export function SoloEstudiantes() {
@@ -11,7 +11,7 @@ export function SoloEstudiantes() {
     <View style={s.center}>
       <Text style={s.title}>Vista no disponible</Text>
       <Text style={s.msg}>
-        Esta versión de la app solo incluye las vistas de estudiante, instructor y comité. Entraste como{' '}
+        Esta pantalla no está disponible para tu rol. Entraste como{' '}
         {ROL[session?.rol ?? ''] ?? session?.rol}.
       </Text>
       <Pressable onPress={() => void signOut()} style={s.btn}>

@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ComiteLince.Api.Dtos;
 using ComiteLince.Api.Models;
@@ -7,6 +8,7 @@ namespace ComiteLince.Api.Controllers;
 
 [ApiController]
 [Route("api/historial-taller")]
+[Authorize(Roles = Roles.Administrador)]
 public class HistorialTallerController(IHistorialTallerService service) : ControllerBase
 {
     [HttpGet]

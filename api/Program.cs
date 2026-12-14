@@ -49,6 +49,8 @@ builder.Services.AddScoped<IInstructorPanelRepository, InstructorPanelRepository
 builder.Services.AddScoped<IInstructorPanelService, InstructorPanelService>();
 builder.Services.AddScoped<IComiteRepository, ComiteRepository>();
 builder.Services.AddScoped<IComiteService, ComiteService>();
+builder.Services.AddScoped<IAdminRepository, AdminRepository>();
+builder.Services.AddScoped<IAdminService, AdminService>();
 
 // Autenticación JWT (repositorio, servicios, validación del token y botón Authorize de Swagger)
 builder.Services.AddJwtAuth(builder.Configuration);
@@ -65,5 +67,8 @@ app.UseAuthorization();
 
 app.MapGet("/", () => Results.Redirect("/swagger")).ExcludeFromDescription().AllowAnonymous();
 app.MapControllers();
+
+// Detiene el arranque si algún endpoint quedó sin [Authorize(Roles = ...)] ni [AllowAnonymous]
+app.EnsureAllEndpointsRoleProtected();
 
 app.Run();

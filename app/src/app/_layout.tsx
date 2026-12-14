@@ -27,6 +27,9 @@ function Navigation() {
         <Stack.Screen name="alta-alumno" />
         <Stack.Screen name="nuevo-alumno" />
         <Stack.Screen name="asistencia/[idSesion]" />
+        {/* Formularios del administrador */}
+        <Stack.Screen name="admin-usuario" />
+        <Stack.Screen name="admin-catalogo" />
       </Stack.Protected>
       <Stack.Protected guard={!loggedIn}>
         <Stack.Screen name="login" />

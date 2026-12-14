@@ -11,7 +11,7 @@ namespace ComiteLince.Api.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/instructor")]
-[Authorize(Roles = "instructor")]
+[Authorize(Roles = Roles.Instructor)]
 public class InstructorPanelController(IInstructorPanelService service) : ControllerBase
 {
     [HttpGet("resumen")]

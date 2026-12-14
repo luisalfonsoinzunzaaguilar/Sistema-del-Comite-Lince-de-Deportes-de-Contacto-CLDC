@@ -1,7 +1,7 @@
 # CLDC App (Expo + React Native + TypeScript)
 
 App móvil del Comité Lince de Deportes de Contacto, conectada a `ComiteLince.Api` (ASP.NET + Supabase).
-Incluye las vistas de **estudiante**, **instructor** y **comité** (Panel, Calendario y Perfil; el comité es de solo lectura).
+Incluye las vistas de **estudiante**, **instructor**, **comité** (Panel, Calendario y Perfil; es de solo lectura) y **administrador** (Inicio, Usuarios, Catálogos y Perfil).
 
 ## Arquitectura
 - `src/app` rutas de Expo Router (`login`, `(tabs)/talleres|calendario|perfil`)
@@ -39,10 +39,15 @@ Banderas en `.env`: `EXPO_PUBLIC_USE_MOCK_AUTH` (login simulado) y `EXPO_PUBLIC_
 | Panel | `GET /api/comite/panel?idTaller=&idPeriodo=` | comité | `{ taller, periodo, instructor, horasAcumuladas, horasEmitidas, totalMiembros, miembrosGanados, miembrosPerdidos, porCarrera[], porSemestre[] }` |
 | Calendario | `GET /api/comite/sesiones?anio=&mes=` | comité | `[{ idSesion, idTaller, taller, fecha, horaInicio, horaFin, instructor, asistentes }]` (solo sesiones ya realizadas) |
 | Detalle de sesión | `GET /api/comite/sesiones/{id}` | comité | sesión + `instructorNumero`, `duracionHoras`, `alumnos[]` que asistieron |
+| Inicio | `GET /api/admin/resumen` | administrador | `{ usuariosTotal, usuariosActivos, porRol[], registros }` |
+| Usuarios | `GET/POST /api/admin/usuarios`, `GET/PUT/DELETE /api/admin/usuarios/{id}`, `PUT /api/admin/usuarios/{id}/password` | administrador | cuentas de acceso `{ idUsuario, login, rol, idEstudiante, idInstructor, activo, nombre }` |
+| Catálogos | CRUD de `/api/talleres`, `/carreras`, `/periodos`, `/instructores`, `/estudiantes`, `/horarios-taller`, `/taller-periodo` | administrador | ver `features/admin/catalogos.ts` |
+
+Todos los endpoints exigen un rol (`[Authorize(Roles = ...)]`); solo `POST /api/auth/login` es público. Si se agrega un endpoint sin rol, la API no arranca (`EnsureAllEndpointsRoleProtected`).
 
 `/api/mi/*` son endpoints nuevos (ver `api-endpoints-mi`). Los tipos están en `features/auth/types.ts` y `features/talleres/types.ts`.
 
-- `rol` es `estudiante`, `instructor` o `comite`.
+- `rol` es `estudiante`, `instructor`, `comite` o `administrador`. La primera cuenta de administrador se crea con `api/Database/crear_usuario_administrador.sql`.
 - Errores: el login responde `{ mensaje }` en 401; el resto, ProblemDetails. Un 401 con sesión iniciada cierra la sesión.
 - El token dura 60 minutos (`Jwt:ExpireMinutes`). La app descarta una sesión guardada si ya expiró.
 - **Pendientes** = horas registradas − horas emitidas (mínimo 0); se calcula en `features/talleres/api/talleresApi.ts` porque la API solo guarda emitidas y registradas.
